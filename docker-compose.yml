@@ -1,0 +1,36 @@
+services:
+  backend:
+    build:
+      context: ./backend
+    container_name: node_backend
+    ports:
+      - "5000:5000"
+    restart: unless-stopped
+    environment:
+      - NODE_ENV=production
+      - REDIS_HOST=redis
+      - REDIS_PORT=6379
+    depends_on:
+      - redis
+    networks:
+      - app_network
+
+  frontend:
+    build:
+      context: ./frontend/frontend-starter
+    container_name: vue_app
+    ports:
+      - "3014:80"
+    depends_on:
+      - backend
+    networks:
+      - app_network
+
+  redis:
+    image: redis:7-alpine
+    container_name: redis_server
+    networks:
+      - app_network
+
+networks:
+  app_network:
